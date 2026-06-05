@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BizManager">
+<meta name="theme-color" content="#0f172a">
+<title>BizManager</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f172a;
+  --bg2: #1e293b;
+  --bg3: #334155;
+  --accent: #38bdf8;
+  --accent2: #0ea5e9;
+  --green: #34d399;
+  --yellow: #fbbf24;
+  --red: #f87171;
+  --purple: #a78bfa;
+  --text: #f1f5f9;
+  --text2: #94a3b8;
+  --text3: #64748b;
+  --border: #1e293b;
+  --radius: 14px;
+  --radius-sm: 8px;
+  --shadow: 0 4px 24px rgba(0,0,0,0.4);
+  --font: 'Heebo', sans-serif;
+  --nav-h: 64px;
+  --header-h: 56px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; font-family: var(--font); background: var(--bg); color: var(--text); -webkit-tap-highlight-color: transparent; }
+
+/* ── Scrollable areas ── */
+.scroll { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.scroll::-webkit-scrollbar { display: none; }
+
+/* ── Layout ── */
+#app { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+#header { height: var(--header-h); background: var(--bg); border-bottom: 1px solid #1e293b; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; flex-shrink: 0; position: relative; z-index: 10; }
+#header h1 { font-size: 18px; font-weight: 800; background: linear-gradient(135deg, var(--accent), var(--purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+#header .header-right { display: flex; align-items: center; gap: 10px; }
+#main { flex: 1; overflow: hidden; position: relative; }
+#nav { height: var(--nav-h); background: var(--bg2); border-top: 1px solid #1e293b; display: flex; align-items: stretch; flex-shrink: 0; }
+
+/* ── Nav tabs ── */
+.nav-tab { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; transition: all .2s; color: var(--text3); border: none; background: none; font-family: var(--font); }
+.nav-tab.active { color: var(--accent); }
+.nav-tab svg { width: 22px; height: 22px; }
+.nav-tab span { font-size: 10px; font-weight: 600; }
+.nav-tab .badge { position: absolute; top: -3px; right: -3px; background: var(--red); color: #fff; font-size: 9px; font-weight: 700; border-radius: 99px; padding: 1px 5px; }
+
+/* ── Pages ── */
+.page { position: absolute; inset: 0; display: none; flex-direction: column; }
+.page.active { display: flex; }
+.page-body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 16px; }
+.page-body::-webkit-scrollbar { display: none; }
+
+/* ── Dashboard ── */
+.greeting { font-size: 22px; font-weight: 800; margin-bottom: 4px; }
+.greeting-sub { color: var(--text2); font-size: 13px; margin-bottom: 20px; }
+.stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+.stat-card { background: var(--bg2); border-radius: var(--radius); padding: 14px; border: 1px solid #1e293b; }
+.stat-card .stat-num { font-size: 28px; font-weight: 800; line-height: 1; }
+.stat-card .stat-label { font-size: 11px; color: var(--text2); margin-top: 4px; font-weight: 500; }
+.stat-card.accent .stat-num { color: var(--accent); }
+.stat-card.green .stat-num { color: var(--green); }
+.stat-card.yellow .stat-num { color: var(--yellow); }
+.stat-card.red .stat-num { color: var(--red); }
+.section-title { font-size: 13px; font-weight: 700; color: var(--text2); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 10px; }
+
+/* ── Cards ── */
+.card { background: var(--bg2); border-radius: var(--radius); border: 1px solid #1e293b; overflow: hidden; margin-bottom: 10px; }
+.card-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; cursor: pointer; transition: background .15s; }
+.card-row:active { background: var(--bg3); }
+.card-row + .card-row { border-top: 1px solid #1e293b; }
+
+/* ── Tasks ── */
+.task-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.task-title { flex: 1; font-size: 14px; font-weight: 500; }
+.task-title.done { text-decoration: line-through; color: var(--text3); }
+.task-meta { font-size: 11px; color: var(--text3); margin-top: 2px; }
+.check-btn { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--bg3); background: none; flex-shrink: 0; cursor: pointer; transition: all .2s; display: flex; align-items: center; justify-content: center; }
+.check-btn.done { background: var(--green); border-color: var(--green); }
+.check-btn svg { width: 12px; height: 12px; color: #fff; opacity: 0; }
+.check-btn.done svg { opacity: 1; }
+
+/* ── Priority colors ── */
+.p-urgent { background: var(--red); }
+.p-high { background: var(--yellow); }
+.p-medium { background: var(--accent); }
+.p-low { background: var(--text3); }
+
+/* ── Badges ── */
+.badge-pill { font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
+.b-todo { background: #1e293b; color: var(--text2); }
+.b-doing { background: #1c3a5e; color: var(--accent); }
+.b-review { background: #3d2d00; color: var(--yellow); }
+.b-done { background: #0d3325; color: var(--green); }
+.b-cancel { background: #2d1a1a; color: var(--red); }
+
+/* ── FAB ── */
+.fab { position: fixed; bottom: calc(var(--nav-h) + 16px); left: 50%; transform: translateX(-50%); background: linear-gradient(135deg, var(--accent2), var(--purple)); color: #fff; border: none; border-radius: 99px; padding: 14px 28px; font-size: 15px; font-weight: 700; font-family: var(--font); cursor: pointer; box-shadow: 0 8px 32px rgba(56,189,248,.35); display: flex; align-items: center; gap: 8px; z-index: 20; white-space: nowrap; }
+.fab:active { transform: translateX(-50%) scale(.96); }
+
+/* ── Filters ── */
+.filter-bar { display: flex; gap: 8px; overflow-x: auto; padding: 0 16px 12px; flex-shrink: 0; }
+.filter-bar::-webkit-scrollbar { display: none; }
+.filter-chip { flex-shrink: 0; padding: 6px 14px; border-radius: 99px; font-size: 12px; font-weight: 600; border: 1px solid #1e293b; background: var(--bg2); color: var(--text2); cursor: pointer; font-family: var(--font); transition: all .15s; }
+.filter-chip.active { background: var(--accent2); border-color: var(--accent2); color: #fff; }
+
+/* ── Search ── */
+.search-wrap { padding: 12px 16px 0; flex-shrink: 0; }
+.search-input { width: 100%; background: var(--bg2); border: 1px solid #1e293b; border-radius: var(--radius-sm); padding: 10px 14px; font-size: 14px; color: var(--text); font-family: var(--font); outline: none; }
+.search-input::placeholder { color: var(--text3); }
+.search-input:focus { border-color: var(--accent2); }
+
+/* ── Modal ── */
+.modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.7); z-index: 100; display: none; align-items: flex-end; justify-content: center; }
+.modal-bg.open { display: flex; }
+.modal { background: var(--bg2); border-radius: 24px 24px 0 0; width: 100%; max-height: 92dvh; display: flex; flex-direction: column; animation: slideUp .25s ease; }
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.modal-handle { width: 36px; height: 4px; background: var(--bg3); border-radius: 99px; margin: 12px auto 0; flex-shrink: 0; }
+.modal-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px 12px; flex-shrink: 0; border-bottom: 1px solid #1e293b; }
+.modal-title { font-size: 17px; font-weight: 700; }
+.modal-close { width: 32px; height: 32px; border-radius: 50%; background: var(--bg3); border: none; color: var(--text2); font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.modal-body { flex: 1; overflow-y: auto; padding: 16px 20px; }
+.modal-body::-webkit-scrollbar { display: none; }
+.modal-footer { padding: 12px 20px; border-top: 1px solid #1e293b; flex-shrink: 0; display: flex; gap: 10px; }
+
+/* ── Form ── */
+.field { margin-bottom: 14px; }
+.field label { display: block; font-size: 12px; font-weight: 600; color: var(--text2); margin-bottom: 6px; text-transform: uppercase; letter-spacing: .04em; }
+.field input, .field textarea, .field select {
+  width: 100%; background: var(--bg); border: 1px solid #1e293b; border-radius: var(--radius-sm);
+  padding: 10px 12px; font-size: 14px; color: var(--text); font-family: var(--font); outline: none;
+  transition: border-color .15s; appearance: none; -webkit-appearance: none;
+}
+.field input:focus, .field textarea:focus, .field select:focus { border-color: var(--accent2); }
+.field textarea { resize: none; min-height: 80px; }
+.row-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* ── Buttons ── */
+.btn { padding: 12px 20px; border-radius: var(--radius-sm); font-size: 14px; font-weight: 700; font-family: var(--font); cursor: pointer; border: none; transition: all .15s; }
+.btn:active { transform: scale(.97); }
+.btn-primary { background: var(--accent2); color: #fff; flex: 1; }
+.btn-secondary { background: var(--bg3); color: var(--text2); }
+.btn-danger { background: #2d1a1a; color: var(--red); border: 1px solid #3d2020; }
+
+/* ── Calendar ── */
+.cal-header { display: flex; align-items: center; justify-content: space-between; padding: 4px 16px 12px; }
+.cal-title { font-size: 18px; font-weight: 800; }
+.cal-nav { background: var(--bg2); border: 1px solid #1e293b; color: var(--text); padding: 6px 14px; border-radius: var(--radius-sm); font-size: 14px; cursor: pointer; font-family: var(--font); }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; padding: 0 16px; margin-bottom: 12px; }
+.cal-dow { text-align: center; font-size: 10px; font-weight: 700; color: var(--text3); padding: 4px 0; }
+.cal-day { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 8px; font-size: 13px; cursor: pointer; position: relative; transition: background .15s; }
+.cal-day:active { background: var(--bg3); }
+.cal-day.today { background: var(--accent2); color: #fff; font-weight: 700; }
+.cal-day.other-month { color: var(--text3); }
+.cal-day.has-event::after { content: ''; position: absolute; bottom: 3px; width: 4px; height: 4px; border-radius: 50%; background: var(--green); }
+.cal-day.today.has-event::after { background: #fff; }
+.cal-day.selected { background: var(--bg3); border: 1px solid var(--accent2); }
+.events-list { padding: 0 16px; }
+
+/* ── Clients ── */
+.client-avatar { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--accent2), var(--purple)); display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; flex-shrink: 0; }
+
+/* ── Reports ── */
+.report-bar-wrap { margin-bottom: 14px; }
+.report-bar-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--text2); margin-bottom: 5px; }
+.report-bar-track { height: 8px; background: var(--bg3); border-radius: 99px; overflow: hidden; }
+.report-bar-fill { height: 100%; border-radius: 99px; transition: width .6s ease; }
+
+/* ── Detail view ── */
+.detail-header { padding: 16px; border-bottom: 1px solid #1e293b; }
+.detail-back { display: flex; align-items: center; gap: 8px; color: var(--accent); font-size: 14px; font-weight: 600; cursor: pointer; margin-bottom: 12px; background: none; border: none; font-family: var(--font); }
+.detail-title { font-size: 20px; font-weight: 800; margin-bottom: 8px; }
+.detail-meta { display: flex; flex-wrap: wrap; gap: 8px; }
+.detail-section { padding: 16px; border-bottom: 1px solid #1e293b; }
+.detail-section-title { font-size: 11px; font-weight: 700; color: var(--text3); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 8px; }
+
+/* ── Empty state ── */
+.empty { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 48px 24px; text-align: center; }
+.empty svg { opacity: .2; margin-bottom: 16px; }
+.empty p { color: var(--text3); font-size: 14px; }
+
+/* ── Toast ── */
+#toast { position: fixed; bottom: calc(var(--nav-h) + 80px); left: 50%; transform: translateX(-50%) translateY(20px); background: var(--bg2); color: var(--text); padding: 10px 20px; border-radius: 99px; font-size: 13px; font-weight: 600; box-shadow: var(--shadow); opacity: 0; transition: all .3s; z-index: 200; white-space: nowrap; border: 1px solid #1e293b; pointer-events: none; }
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ── Confirm dialog ── */
+.confirm-dialog { padding: 20px; }
+.confirm-dialog p { font-size: 15px; margin-bottom: 20px; color: var(--text2); }
+.confirm-dialog .row-fields { grid-template-columns: 1fr 1fr; }
+
+/* ── iOS safe areas ── */
+@supports (padding: max(0px)) {
+  #nav { padding-bottom: max(0px, env(safe-area-inset-bottom)); }
+  .fab { bottom: calc(var(--nav-h) + max(16px, env(safe-area-inset-bottom)) + 16px); }
+}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <!-- Header -->
+  <div id="header">
+    <h1>BizManager</h1>
+    <div class="header-right">
+      <span id="header-date" style="font-size:12px;color:var(--text3)"></span>
+    </div>
+  </div>
+
+  <!-- Main content -->
+  <div id="main">
+
+    <!-- Dashboard -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-body">
+        <div class="greeting" id="greeting">שלום 👋</div>
+        <div class="greeting-sub" id="greeting-sub">הנה סיכום היום שלך</div>
+
+        <div class="stats-grid" id="stats-grid"></div>
+
+        <div class="section-title">משימות קרובות</div>
+        <div id="dashboard-tasks"></div>
+
+        <div class="section-title" style="margin-top:16px">אירועים הקרובים</div>
+        <div id="dashboard-events"></div>
+
+        <div style="height:80px"></div>
+      </div>
+    </div>
+
+    <!-- Tasks -->
+    <div class="page" id="page-tasks">
+      <div class="search-wrap">
+        <input class="search-input" id="task-search" placeholder="🔍  חיפוש משימות..." oninput="renderTasks()">
+      </div>
+      <div class="filter-bar" id="task-filters">
+        <button class="filter-chip active" onclick="setTaskFilter('all',this)">הכל</button>
+        <button class="filter-chip" onclick="setTaskFilter('todo',this)">לביצוע</button>
+        <button class="filter-chip" onclick="setTaskFilter('doing',this)">בביצוע</button>
+        <button class="filter-chip" onclick="setTaskFilter('review',this)">לבדיקה</button>
+        <button class="filter-chip" onclick="setTaskFilter('done',this)">הושלם</button>
+        <button class="filter-chip" onclick="setTaskFilter('urgent',this)">דחוף</button>
+      </div>
+      <div class="page-body" id="task-list"></div>
+      <button class="fab" onclick="openTaskModal()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        משימה חדשה
+      </button>
+    </div>
+
+    <!-- Clients -->
+    <div class="page" id="page-clients">
+      <div class="search-wrap">
+        <input class="search-input" id="client-search" placeholder="🔍  חיפוש לקוחות..." oninput="renderClients()">
+      </div>
+      <div class="page-body" id="client-list" style="padding-top:12px"></div>
+      <button class="fab" onclick="openClientModal()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        לקוח חדש
+      </button>
+    </div>
+
+    <!-- Calendar -->
+    <div class="page" id="page-calendar">
+      <div class="page-body" style="padding:12px 0 80px">
+        <div class="cal-header">
+          <button class="cal-nav" onclick="calPrev()">‹</button>
+          <div class="cal-title" id="cal-title"></div>
+          <button class="cal-nav" onclick="calNext()">›</button>
+        </div>
+        <div class="cal-grid" id="cal-dow"></div>
+        <div class="cal-grid" id="cal-grid"></div>
+        <div class="events-list">
+          <div class="section-title" id="cal-selected-label"></div>
+          <div id="cal-events"></div>
+        </div>
+      </div>
+      <button class="fab" onclick="openEventModal()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        אירוע חדש
+      </button>
+    </div>
+
+    <!-- Reports -->
+    <div class="page" id="page-reports">
+      <div class="page-body">
+        <div class="section-title">סטטוס משימות</div>
+        <div class="card" style="padding:16px; margin-bottom:16px">
+          <div id="status-chart"></div>
+        </div>
+
+        <div class="section-title">עדיפויות</div>
+        <div class="card" style="padding:16px; margin-bottom:16px">
+          <div id="priority-chart"></div>
+        </div>
+
+        <div class="section-title">לקוחות פעילים</div>
+        <div class="card" style="padding:16px; margin-bottom:16px">
+          <div id="client-chart"></div>
+        </div>
+
+        <div class="section-title">ייצוא</div>
+        <div class="card" style="margin-bottom:80px">
+          <div class="card-row" onclick="exportData('tasks')">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>
+            <span style="flex:1;font-size:14px">ייצוא משימות (CSV)</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text3)" stroke-width="2"><polyline points="6,9 12,15 18,9"/></svg>
+          </div>
+          <div class="card-row" onclick="exportData('clients')">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+            <span style="flex:1;font-size:14px">ייצוא לקוחות (CSV)</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text3)" stroke-width="2"><polyline points="6,9 12,15 18,9"/></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Nav -->
+  <nav id="nav">
+    <button class="nav-tab active" onclick="switchTab('dashboard',this)" id="nav-dashboard">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      <span>דשבורד</span>
+    </button>
+    <button class="nav-tab" onclick="switchTab('tasks',this)" id="nav-tasks">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9,11 12,14 22,4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <span>משימות</span>
+    </button>
+    <button class="nav-tab" onclick="switchTab('clients',this)" id="nav-clients">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span>לקוחות</span>
+    </button>
+    <button class="nav-tab" onclick="switchTab('calendar',this)" id="nav-calendar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span>יומן</span>
+    </button>
+    <button class="nav-tab" onclick="switchTab('reports',this)" id="nav-reports">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      <span>דוחות</span>
+    </button>
+  </nav>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<!-- Task Modal -->
+<div class="modal-bg" id="task-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-title" id="task-modal-title">משימה חדשה</div>
+      <button class="modal-close" onclick="closeModal('task-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="task-id">
+      <div class="field">
+        <label>כותרת</label>
+        <input id="task-title" placeholder="מה צריך לעשות?" maxlength="120">
+      </div>
+      <div class="field">
+        <label>תיאור</label>
+        <textarea id="task-desc" placeholder="פרטים נוספים..."></textarea>
+      </div>
+      <div class="row-fields">
+        <div class="field">
+          <label>עדיפות</label>
+          <select id="task-priority">
+            <option value="low">נמוכה</option>
+            <option value="medium" selected>בינונית</option>
+            <option value="high">גבוהה</option>
+            <option value="urgent">דחוף</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>סטטוס</label>
+          <select id="task-status">
+            <option value="todo" selected>לביצוע</option>
+            <option value="doing">בביצוע</option>
+            <option value="review">לבדיקה</option>
+            <option value="done">הושלם</option>
+          </select>
+        </div>
+      </div>
+      <div class="row-fields">
+        <div class="field">
+          <label>תאריך יעד</label>
+          <input type="date" id="task-due">
+        </div>
+        <div class="field">
+          <label>לקוח</label>
+          <select id="task-client">
+            <option value="">ללא לקוח</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" onclick="saveTask()">שמור</button>
+      <button class="btn btn-danger" id="task-delete-btn" onclick="deleteTask()" style="display:none">מחק</button>
+    </div>
+  </div>
+</div>
+
+<!-- Client Modal -->
+<div class="modal-bg" id="client-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-title" id="client-modal-title">לקוח חדש</div>
+      <button class="modal-close" onclick="closeModal('client-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="client-id">
+      <div class="field">
+        <label>שם</label>
+        <input id="client-name" placeholder="שם הלקוח">
+      </div>
+      <div class="row-fields">
+        <div class="field">
+          <label>אימייל</label>
+          <input type="email" id="client-email" placeholder="email@...">
+        </div>
+        <div class="field">
+          <label>טלפון</label>
+          <input type="tel" id="client-phone" placeholder="050-...">
+        </div>
+      </div>
+      <div class="field">
+        <label>חברה</label>
+        <input id="client-company" placeholder="שם החברה">
+      </div>
+      <div class="field">
+        <label>הערות</label>
+        <textarea id="client-notes" placeholder="הערות..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" onclick="saveClient()">שמור</button>
+      <button class="btn btn-danger" id="client-delete-btn" onclick="deleteClient()" style="display:none">מחק</button>
+    </div>
+  </div>
+</div>
+
+<!-- Event Modal -->
+<div class="modal-bg" id="event-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-title" id="event-modal-title">אירוע חדש</div>
+      <button class="modal-close" onclick="closeModal('event-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="event-id">
+      <div class="field">
+        <label>כותרת</label>
+        <input id="event-title" placeholder="שם האירוע">
+      </div>
+      <div class="row-fields">
+        <div class="field">
+          <label>תאריך</label>
+          <input type="date" id="event-date">
+        </div>
+        <div class="field">
+          <label>שעה</label>
+          <input type="time" id="event-time">
+        </div>
+      </div>
+      <div class="field">
+        <label>מיקום</label>
+        <input id="event-location" placeholder="כתובת או קישור">
+      </div>
+      <div class="field">
+        <label>צבע</label>
+        <select id="event-color">
+          <option value="#38bdf8">כחול</option>
+          <option value="#34d399">ירוק</option>
+          <option value="#fbbf24">צהוב</option>
+          <option value="#f87171">אדום</option>
+          <option value="#a78bfa">סגול</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>הערות</label>
+        <textarea id="event-notes" placeholder="פרטים נוספים..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" onclick="saveEvent()">שמור</button>
+      <button class="btn btn-danger" id="event-delete-btn" onclick="deleteEvent()" style="display:none">מחק</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+// DATA STORE
+// ══════════════════════════════════════════
+const DB = {
+  get(key, def=[]) {
+    try { return JSON.parse(localStorage.getItem('biz_'+key)) ?? def; } catch { return def; }
+  },
+  set(key, val) { localStorage.setItem('biz_'+key, JSON.stringify(val)); },
+  id() { return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+};
+
+let tasks = DB.get('tasks');
+let clients = DB.get('clients');
+let events = DB.get('events');
+
+function save() {
+  DB.set('tasks', tasks);
+  DB.set('clients', clients);
+  DB.set('events', events);
+}
+
+// ══════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════
+let currentTab = 'dashboard';
+
+function switchTab(tab, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + tab).classList.add('active');
+  btn.classList.add('active');
+  currentTab = tab;
+  if (tab === 'dashboard') renderDashboard();
+  if (tab === 'tasks') renderTasks();
+  if (tab === 'clients') renderClients();
+  if (tab === 'calendar') renderCalendar();
+  if (tab === 'reports') renderReports();
+}
+
+// ══════════════════════════════════════════
+// MODALS
+// ══════════════════════════════════════════
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+// close on backdrop click
+document.querySelectorAll('.modal-bg').forEach(bg => {
+  bg.addEventListener('click', e => { if (e.target === bg) closeModal(bg.id); });
+});
+
+// ══════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+// ══════════════════════════════════════════
+// HEADER
+// ══════════════════════════════════════════
+function initHeader() {
+  const d = new Date();
+  const days = ['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+  const months = ['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+  document.getElementById('header-date').textContent = `יום ${days[d.getDay()]}, ${d.getDate()} ${months[d.getMonth()]}`;
+
+  const h = d.getHours();
+  const g = h < 12 ? 'בוקר טוב' : h < 17 ? 'צהריים טובים' : 'ערב טוב';
+  document.getElementById('greeting').textContent = g + ' 👋';
+  document.getElementById('greeting-sub').textContent = `הנה סיכום ה${days[d.getDay()]} שלך`;
+}
+
+// ══════════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════════
+function renderDashboard() {
+  const today = new Date().toISOString().split('T')[0];
+  const total = tasks.length;
+  const done = tasks.filter(t => t.status === 'done').length;
+  const inProgress = tasks.filter(t => t.status === 'doing').length;
+  const overdue = tasks.filter(t => t.due && t.due < today && t.status !== 'done').length;
+
+  document.getElementById('stats-grid').innerHTML = `
+    <div class="stat-card accent"><div class="stat-num">${total}</div><div class="stat-label">סה"כ משימות</div></div>
+    <div class="stat-card green"><div class="stat-num">${done}</div><div class="stat-label">הושלמו</div></div>
+    <div class="stat-card yellow"><div class="stat-num">${inProgress}</div><div class="stat-label">בביצוע</div></div>
+    <div class="stat-card red"><div class="stat-num">${overdue}</div><div class="stat-label">באיחור</div></div>
+  `;
+
+  // Upcoming tasks (not done, closest due date)
+  const upcoming = tasks
+    .filter(t => t.status !== 'done')
+    .sort((a,b) => (a.due||'9999') > (b.due||'9999') ? 1 : -1)
+    .slice(0, 4);
+
+  const tEl = document.getElementById('dashboard-tasks');
+  if (!upcoming.length) {
+    tEl.innerHTML = '<div class="empty"><p>אין משימות פתוחות 🎉</p></div>';
+  } else {
+    tEl.innerHTML = '<div class="card">' + upcoming.map(t => taskRowHTML(t)).join('') + '</div>';
+  }
+
+  // Upcoming events
+  const upEvents = events
+    .filter(e => e.date >= today)
+    .sort((a,b) => a.date > b.date ? 1 : -1)
+    .slice(0, 3);
+
+  const eEl = document.getElementById('dashboard-events');
+  if (!upEvents.length) {
+    eEl.innerHTML = '<div class="empty"><p>אין אירועים קרובים</p></div>';
+  } else {
+    eEl.innerHTML = '<div class="card">' + upEvents.map(ev => `
+      <div class="card-row" onclick="openEventModal('${ev.id}')">
+        <div style="width:8px;height:8px;border-radius:50%;background:${ev.color};flex-shrink:0"></div>
+        <div style="flex:1">
+          <div style="font-size:14px;font-weight:500">${ev.title}</div>
+          <div style="font-size:11px;color:var(--text3)">${formatDate(ev.date)}${ev.time ? ' · ' + ev.time : ''}</div>
+        </div>
+      </div>
+    `).join('') + '</div>';
+  }
+}
+
+// ══════════════════════════════════════════
+// TASKS
+// ══════════════════════════════════════════
+let taskFilter = 'all';
+
+function setTaskFilter(f, btn) {
+  taskFilter = f;
+  document.querySelectorAll('#task-filters .filter-chip').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTasks();
+}
+
+function renderTasks() {
+  const q = (document.getElementById('task-search')?.value || '').toLowerCase();
+  let list = tasks;
+  if (taskFilter === 'urgent') list = list.filter(t => t.priority === 'urgent');
+  else if (taskFilter !== 'all') list = list.filter(t => t.status === taskFilter);
+  if (q) list = list.filter(t => t.title.toLowerCase().includes(q) || (t.desc||'').toLowerCase().includes(q));
+  list = list.sort((a,b) => {
+    const po = {urgent:0,high:1,medium:2,low:3};
+    return po[a.priority] - po[b.priority];
+  });
+
+  const el = document.getElementById('task-list');
+  if (!list.length) {
+    el.innerHTML = '<div class="empty"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="9,11 12,14 22,4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><p>אין משימות להצגה</p></div>';
+    return;
+  }
+  el.innerHTML = '<div class="card">' + list.map(t => taskRowHTML(t)).join('') + '</div>';
+}
+
+function taskRowHTML(t) {
+  const priorityDot = `<div class="task-dot p-${t.priority}"></div>`;
+  const statusBadge = {'todo':'b-todo','doing':'b-doing','review':'b-review','done':'b-done'}[t.status] || 'b-todo';
+  const statusLabel = {'todo':'לביצוע','doing':'בביצוע','review':'לבדיקה','done':'הושלם'}[t.status] || t.status;
+  const isDone = t.status === 'done';
+  return `
+    <div class="card-row" onclick="openTaskModal('${t.id}')">
+      <button class="check-btn ${isDone?'done':''}" onclick="event.stopPropagation();toggleTaskDone('${t.id}')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20,6 9,17 4,12"/></svg>
+      </button>
+      ${priorityDot}
+      <div style="flex:1;min-width:0">
+        <div class="task-title ${isDone?'done':''}">${escHtml(t.title)}</div>
+        <div class="task-meta">${t.due ? formatDate(t.due) + ' · ' : ''}${clientName(t.clientId)}</div>
+      </div>
+      <span class="badge-pill ${statusBadge}">${statusLabel}</span>
+    </div>
+  `;
+}
+
+function toggleTaskDone(id) {
+  const t = tasks.find(t => t.id === id);
+  if (!t) return;
+  t.status = t.status === 'done' ? 'todo' : 'done';
+  save();
+  renderTasks();
+  renderDashboard();
+  toast(t.status === 'done' ? '✅ משימה הושלמה' : '↩️ משימה נפתחה מחדש');
+}
+
+function openTaskModal(id) {
+  const t = id ? tasks.find(t => t.id === id) : null;
+  document.getElementById('task-modal-title').textContent = t ? 'עריכת משימה' : 'משימה חדשה';
+  document.getElementById('task-id').value = t?.id || '';
+  document.getElementById('task-title').value = t?.title || '';
+  document.getElementById('task-desc').value = t?.desc || '';
+  document.getElementById('task-priority').value = t?.priority || 'medium';
+  document.getElementById('task-status').value = t?.status || 'todo';
+  document.getElementById('task-due').value = t?.due || '';
+  document.getElementById('task-delete-btn').style.display = t ? '' : 'none';
+
+  // populate client dropdown
+  const sel = document.getElementById('task-client');
+  sel.innerHTML = '<option value="">ללא לקוח</option>' +
+    clients.map(c => `<option value="${c.id}" ${t?.clientId===c.id?'selected':''}>${escHtml(c.name)}</option>`).join('');
+
+  openModal('task-modal');
+  setTimeout(() => document.getElementById('task-title').focus(), 300);
+}
+
+function saveTask() {
+  const title = document.getElementById('task-title').value.trim();
+  if (!title) { toast('⚠️ כותרת חובה'); return; }
+  const id = document.getElementById('task-id').value;
+  const data = {
+    id: id || DB.id(),
+    title,
+    desc: document.getElementById('task-desc').value.trim(),
+    priority: document.getElementById('task-priority').value,
+    status: document.getElementById('task-status').value,
+    due: document.getElementById('task-due').value,
+    clientId: document.getElementById('task-client').value,
+    createdAt: id ? (tasks.find(t=>t.id===id)?.createdAt || new Date().toISOString()) : new Date().toISOString(),
+  };
+  if (id) { const i = tasks.findIndex(t=>t.id===id); tasks[i] = data; }
+  else tasks.unshift(data);
+  save();
+  closeModal('task-modal');
+  renderTasks();
+  renderDashboard();
+  toast(id ? '✏️ משימה עודכנה' : '✅ משימה נוצרה');
+}
+
+function deleteTask() {
+  const id = document.getElementById('task-id').value;
+  if (!id) return;
+  if (!confirm('למחוק את המשימה?')) return;
+  tasks = tasks.filter(t => t.id !== id);
+  save();
+  closeModal('task-modal');
+  renderTasks();
+  renderDashboard();
+  toast('🗑️ משימה נמחקה');
+}
+
+// ══════════════════════════════════════════
+// CLIENTS
+// ══════════════════════════════════════════
+function renderClients() {
+  const q = (document.getElementById('client-search')?.value || '').toLowerCase();
+  let list = clients;
+  if (q) list = list.filter(c =>
+    c.name.toLowerCase().includes(q) ||
+    (c.company||'').toLowerCase().includes(q) ||
+    (c.email||'').toLowerCase().includes(q)
+  );
+
+  const el = document.getElementById('client-list');
+  if (!list.length) {
+    el.innerHTML = '<div class="empty"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><p>אין לקוחות עדיין</p></div>';
+    return;
+  }
+  el.innerHTML = '<div class="card">' + list.map(c => {
+    const taskCount = tasks.filter(t => t.clientId === c.id).length;
+    return `
+      <div class="card-row" onclick="openClientModal('${c.id}')">
+        <div class="client-avatar">${c.name.charAt(0)}</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:14px;font-weight:600">${escHtml(c.name)}</div>
+          <div style="font-size:11px;color:var(--text3)">${c.company ? escHtml(c.company) + ' · ' : ''}${taskCount} משימות</div>
+        </div>
+        ${c.phone ? `<a href="tel:${c.phone}" onclick="event.stopPropagation()" style="color:var(--accent);padding:6px">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        </a>` : ''}
+      </div>
+    `;
+  }).join('') + '</div>';
+}
+
+function openClientModal(id) {
+  const c = id ? clients.find(c => c.id === id) : null;
+  document.getElementById('client-modal-title').textContent = c ? 'עריכת לקוח' : 'לקוח חדש';
+  document.getElementById('client-id').value = c?.id || '';
+  document.getElementById('client-name').value = c?.name || '';
+  document.getElementById('client-email').value = c?.email || '';
+  document.getElementById('client-phone').value = c?.phone || '';
+  document.getElementById('client-company').value = c?.company || '';
+  document.getElementById('client-notes').value = c?.notes || '';
+  document.getElementById('client-delete-btn').style.display = c ? '' : 'none';
+  openModal('client-modal');
+  setTimeout(() => document.getElementById('client-name').focus(), 300);
+}
+
+function saveClient() {
+  const name = document.getElementById('client-name').value.trim();
+  if (!name) { toast('⚠️ שם חובה'); return; }
+  const id = document.getElementById('client-id').value;
+  const data = {
+    id: id || DB.id(),
+    name,
+    email: document.getElementById('client-email').value.trim(),
+    phone: document.getElementById('client-phone').value.trim(),
+    company: document.getElementById('client-company').value.trim(),
+    notes: document.getElementById('client-notes').value.trim(),
+    createdAt: id ? (clients.find(c=>c.id===id)?.createdAt || new Date().toISOString()) : new Date().toISOString(),
+  };
+  if (id) { const i = clients.findIndex(c=>c.id===id); clients[i] = data; }
+  else clients.unshift(data);
+  save();
+  closeModal('client-modal');
+  renderClients();
+  renderDashboard();
+  toast(id ? '✏️ לקוח עודכן' : '👤 לקוח נוצר');
+}
+
+function deleteClient() {
+  const id = document.getElementById('client-id').value;
+  if (!id) return;
+  if (!confirm('למחוק את הלקוח? המשימות הקשורות ישארו.')) return;
+  clients = clients.filter(c => c.id !== id);
+  save();
+  closeModal('client-modal');
+  renderClients();
+  toast('🗑️ לקוח נמחק');
+}
+
+// ══════════════════════════════════════════
+// CALENDAR
+// ══════════════════════════════════════════
+let calDate = new Date();
+let calSelected = new Date().toISOString().split('T')[0];
+
+function renderCalendar() {
+  const year = calDate.getFullYear();
+  const month = calDate.getMonth();
+  const months = ['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+  document.getElementById('cal-title').textContent = `${months[month]} ${year}`;
+
+  // Day of week headers (Sun-Sat in Hebrew)
+  const dows = ['א','ב','ג','ד','ה','ו','ש'];
+  document.getElementById('cal-dow').innerHTML = dows.map(d => `<div class="cal-dow">${d}</div>`).join('');
+
+  const today = new Date().toISOString().split('T')[0];
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month+1, 0).getDate();
+  const daysInPrevMonth = new Date(year, month, 0).getDate();
+
+  let html = '';
+  // Prev month days
+  for (let i = firstDay - 1; i >= 0; i--) {
+    const d = daysInPrevMonth - i;
+    const dateStr = `${year}-${String(month).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    html += `<div class="cal-day other-month">${d}</div>`;
+  }
+  // Current month
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dateStr = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const isToday = dateStr === today;
+    const isSelected = dateStr === calSelected;
+    const hasEvent = events.some(e => e.date === dateStr);
+    html += `<div class="cal-day${isToday?' today':''}${isSelected&&!isToday?' selected':''}${hasEvent?' has-event':''}" onclick="selectCalDay('${dateStr}')">${d}</div>`;
+  }
+  // Next month fill
+  const total = firstDay + daysInMonth;
+  const remaining = total % 7 === 0 ? 0 : 7 - (total % 7);
+  for (let d = 1; d <= remaining; d++) {
+    html += `<div class="cal-day other-month">${d}</div>`;
+  }
+  document.getElementById('cal-grid').innerHTML = html;
+  renderCalEvents();
+}
+
+function selectCalDay(dateStr) {
+  calSelected = dateStr;
+  renderCalendar();
+}
+
+function renderCalEvents() {
+  const dayEvents = events.filter(e => e.date === calSelected).sort((a,b) => (a.time||'') > (b.time||'') ? 1 : -1);
+  const label = calSelected === new Date().toISOString().split('T')[0] ? 'היום' : formatDate(calSelected);
+  document.getElementById('cal-selected-label').textContent = `אירועים — ${label}`;
+
+  const el = document.getElementById('cal-events');
+  if (!dayEvents.length) {
+    el.innerHTML = '<div style="color:var(--text3);font-size:13px;padding:8px 0">אין אירועים ביום זה</div>';
+    return;
+  }
+  el.innerHTML = '<div class="card">' + dayEvents.map(ev => `
+    <div class="card-row" onclick="openEventModal('${ev.id}')">
+      <div style="width:8px;height:8px;border-radius:50%;background:${ev.color};flex-shrink:0"></div>
+      <div style="flex:1">
+        <div style="font-size:14px;font-weight:500">${escHtml(ev.title)}</div>
+        ${ev.time ? `<div style="font-size:11px;color:var(--text3)">${ev.time}${ev.location?' · '+escHtml(ev.location):''}</div>` : ''}
+      </div>
+    </div>
+  `).join('') + '</div>';
+}
+
+function calPrev() { calDate.setMonth(calDate.getMonth()-1); renderCalendar(); }
+function calNext() { calDate.setMonth(calDate.getMonth()+1); renderCalendar(); }
+
+function openEventModal(id) {
+  const ev = id ? events.find(e => e.id === id) : null;
+  document.getElementById('event-modal-title').textContent = ev ? 'עריכת אירוע' : 'אירוע חדש';
+  document.getElementById('event-id').value = ev?.id || '';
+  document.getElementById('event-title').value = ev?.title || '';
+  document.getElementById('event-date').value = ev?.date || calSelected;
+  document.getElementById('event-time').value = ev?.time || '';
+  document.getElementById('event-location').value = ev?.location || '';
+  document.getElementById('event-color').value = ev?.color || '#38bdf8';
+  document.getElementById('event-notes').value = ev?.notes || '';
+  document.getElementById('event-delete-btn').style.display = ev ? '' : 'none';
+  openModal('event-modal');
+  setTimeout(() => document.getElementById('event-title').focus(), 300);
+}
+
+function saveEvent() {
+  const title = document.getElementById('event-title').value.trim();
+  if (!title) { toast('⚠️ כותרת חובה'); return; }
+  const id = document.getElementById('event-id').value;
+  const data = {
+    id: id || DB.id(),
+    title,
+    date: document.getElementById('event-date').value,
+    time: document.getElementById('event-time').value,
+    location: document.getElementById('event-location').value.trim(),
+    color: document.getElementById('event-color').value,
+    notes: document.getElementById('event-notes').value.trim(),
+  };
+  if (id) { const i = events.findIndex(e=>e.id===id); events[i] = data; }
+  else events.push(data);
+  save();
+  closeModal('event-modal');
+  renderCalendar();
+  renderDashboard();
+  toast(id ? '✏️ אירוע עודכן' : '📅 אירוע נוסף');
+}
+
+function deleteEvent() {
+  const id = document.getElementById('event-id').value;
+  if (!id || !confirm('למחוק את האירוע?')) return;
+  events = events.filter(e => e.id !== id);
+  save();
+  closeModal('event-modal');
+  renderCalendar();
+  renderDashboard();
+  toast('🗑️ אירוע נמחק');
+}
+
+// ══════════════════════════════════════════
+// REPORTS
+// ══════════════════════════════════════════
+function renderReports() {
+  const statusData = [
+    { label:'לביצוע', count: tasks.filter(t=>t.status==='todo').length, color:'var(--text3)' },
+    { label:'בביצוע', count: tasks.filter(t=>t.status==='doing').length, color:'var(--accent)' },
+    { label:'לבדיקה', count: tasks.filter(t=>t.status==='review').length, color:'var(--yellow)' },
+    { label:'הושלם',  count: tasks.filter(t=>t.status==='done').length,  color:'var(--green)' },
+  ];
+  const priorityData = [
+    { label:'דחוף',   count: tasks.filter(t=>t.priority==='urgent').length, color:'var(--red)' },
+    { label:'גבוהה',  count: tasks.filter(t=>t.priority==='high').length,   color:'var(--yellow)' },
+    { label:'בינונית',count: tasks.filter(t=>t.priority==='medium').length, color:'var(--accent)' },
+    { label:'נמוכה',  count: tasks.filter(t=>t.priority==='low').length,    color:'var(--text3)' },
+  ];
+
+  const max = Math.max(...statusData.map(d=>d.count), 1);
+  document.getElementById('status-chart').innerHTML = statusData.map(d => barHTML(d, max)).join('');
+
+  const maxP = Math.max(...priorityData.map(d=>d.count), 1);
+  document.getElementById('priority-chart').innerHTML = priorityData.map(d => barHTML(d, maxP)).join('');
+
+  // Client task counts
+  const clientData = clients.map(c => ({
+    label: c.name,
+    count: tasks.filter(t=>t.clientId===c.id).length,
+    color:'var(--purple)'
+  })).sort((a,b) => b.count-a.count).slice(0,5);
+
+  const maxC = Math.max(...clientData.map(d=>d.count), 1);
+  document.getElementById('client-chart').innerHTML = clientData.length
+    ? clientData.map(d => barHTML(d, maxC)).join('')
+    : '<p style="color:var(--text3);font-size:13px">אין לקוחות עם משימות</p>';
+}
+
+function barHTML({label, count, color}, max) {
+  const pct = max > 0 ? Math.round(count/max*100) : 0;
+  return `
+    <div class="report-bar-wrap">
+      <div class="report-bar-label"><span>${label}</span><span>${count}</span></div>
+      <div class="report-bar-track"><div class="report-bar-fill" style="width:${pct}%;background:${color}"></div></div>
+    </div>
+  `;
+}
+
+// ══════════════════════════════════════════
+// EXPORT
+// ══════════════════════════════════════════
+function exportData(type) {
+  let csv, filename;
+  if (type === 'tasks') {
+    const headers = ['כותרת','סטטוס','עדיפות','תאריך יעד','לקוח','תיאור'];
+    const rows = tasks.map(t => [
+      t.title, t.status, t.priority, t.due||'',
+      clientName(t.clientId), t.desc||''
+    ].map(v => `"${String(v).replace(/"/g,'""')}"`).join(','));
+    csv = [headers.join(','), ...rows].join('\n');
+    filename = 'tasks.csv';
+  } else {
+    const headers = ['שם','חברה','אימייל','טלפון','הערות'];
+    const rows = clients.map(c => [
+      c.name, c.company||'', c.email||'', c.phone||'', c.notes||''
+    ].map(v => `"${String(v).replace(/"/g,'""')}"`).join(','));
+    csv = [headers.join(','), ...rows].join('\n');
+    filename = 'clients.csv';
+  }
+  const blob = new Blob(['\uFEFF'+csv], {type:'text/csv;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename; a.click();
+  URL.revokeObjectURL(url);
+  toast('📥 קובץ מוריד...');
+}
+
+// ══════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════
+function escHtml(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function clientName(id) {
+  if (!id) return '';
+  return clients.find(c=>c.id===id)?.name || '';
+}
+function formatDate(str) {
+  if (!str) return '';
+  const [y,m,d] = str.split('-');
+  return `${d}/${m}/${y}`;
+}
+
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+initHeader();
+renderDashboard();
+renderCalendar();
+
+// Demo data if empty
+if (!tasks.length && !clients.length) {
+  clients = [
+    { id: DB.id(), name: 'דני לוי', company: 'דני טק בע"מ', email: 'dani@example.com', phone: '054-1234567', notes: 'לקוח VIP', createdAt: new Date().toISOString() },
+    { id: DB.id(), name: 'שרה כהן', company: 'עיצוב שרה', email: 'sara@example.com', phone: '052-9876543', notes: '', createdAt: new Date().toISOString() },
+  ];
+  const today = new Date().toISOString().split('T')[0];
+  const tomorrow = new Date(Date.now()+86400000).toISOString().split('T')[0];
+  tasks = [
+    { id: DB.id(), title: 'שלח הצעת מחיר ללקוח', priority: 'urgent', status: 'todo', due: today, clientId: clients[0].id, desc: 'הצעה על פרויקט האתר החדש', createdAt: new Date().toISOString() },
+    { id: DB.id(), title: 'פגישת ייעוץ שבועית', priority: 'high', status: 'doing', due: tomorrow, clientId: clients[1].id, desc: '', createdAt: new Date().toISOString() },
+    { id: DB.id(), title: 'עדכן את הצוות', priority: 'medium', status: 'todo', due: '', clientId: '', desc: '', createdAt: new Date().toISOString() },
+    { id: DB.id(), title: 'סקור חשבונית חודשית', priority: 'low', status: 'done', due: '', clientId: '', desc: '', createdAt: new Date().toISOString() },
+  ];
+  events = [
+    { id: DB.id(), title: 'פגישה עם דני לוי', date: tomorrow, time: '10:00', location: 'זום', color: '#38bdf8', notes: '' },
+  ];
+  save();
+  renderDashboard();
+  renderCalendar();
+}
+</script>
+</body>
+</html>
